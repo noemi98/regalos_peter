@@ -15,6 +15,7 @@ import {
 import { HeroSection } from "@/components/HeroSection";
 import { GiftCard } from "@/components/GiftCard";
 import type { Gift } from "@/components/GiftCard";
+import { apiUrl } from "@/lib/api";
 
 export default function Home() {
   const [gifts, setGifts] = useState<Gift[]>([]);
@@ -22,7 +23,7 @@ export default function Home() {
 
   const fetchGifts = useCallback(async () => {
     try {
-      const res = await fetch("/api/gifts");
+      const res = await fetch(apiUrl("/api/gifts"));
       const data = await res.json();
       if (Array.isArray(data)) {
         setGifts(data);

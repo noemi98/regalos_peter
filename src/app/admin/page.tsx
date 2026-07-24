@@ -25,6 +25,7 @@ import {
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
+import { apiUrl } from "@/lib/api";
 
 interface GiftImage {
   id?: number;
@@ -76,7 +77,7 @@ export default function AdminPage() {
 
   const checkAuth = useCallback(async () => {
     try {
-      const res = await fetch("/api/auth/me");
+      const res = await fetch(apiUrl("/api/auth/me"));
       const data = await res.json();
       setUser(data.user);
     } catch {
@@ -88,7 +89,7 @@ export default function AdminPage() {
 
   const fetchGifts = useCallback(async () => {
     try {
-      const res = await fetch("/api/gifts");
+      const res = await fetch(apiUrl("/api/gifts"));
       const data = await res.json();
       setGifts(data);
     } catch {
@@ -112,7 +113,7 @@ export default function AdminPage() {
     e.preventDefault();
     setLoginLoading(true);
     try {
-      const res = await fetch("/api/auth/login", {
+      const res = await fetch(apiUrl("/api/auth/login"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
@@ -136,7 +137,7 @@ export default function AdminPage() {
   };
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await fetch(apiUrl("/api/auth/logout"), { method: "POST" });
     setUser(null);
     setGifts([]);
   };
@@ -188,7 +189,7 @@ export default function AdminPage() {
     };
 
     try {
-      const url = editingGift ? `/api/gifts/${editingGift.id}` : "/api/gifts";
+      const url = editingGift ? apiUrl(`/api/gifts/${editingGift.id}`) : apiUrl("/api/gifts");
       const method = editingGift ? "PUT" : "POST";
       const res = await fetch(url, {
         method,
@@ -218,7 +219,7 @@ export default function AdminPage() {
   const handleDeleteGift = async (id: number) => {
     if (!confirm("¿Estás seguro de eliminar este regalo?")) return;
     try {
-      const res = await fetch(`/api/gifts/${id}`, { method: "DELETE" });
+      const res = await fetch(apiUrl(`/api/gifts/${id}`), { method: "DELETE" });
       if (!res.ok) throw new Error();
       notifications.show({ title: "Eliminado", message: "Regalo eliminado correctamente", color: "orange" });
       fetchGifts();
@@ -230,7 +231,7 @@ export default function AdminPage() {
   const handleUnreserve = async (id: number) => {
     if (!confirm("¿Cancelar la reserva de este regalo?")) return;
     try {
-      const res = await fetch(`/api/gifts/${id}/unreserve`, { method: "POST" });
+      const res = await fetch(apiUrl(`/api/gifts/${id}/unreserve`), { method: "POST" });
       if (!res.ok) throw new Error();
       notifications.show({ title: "Reserva cancelada", message: "El regalo está disponible de nuevo", color: "blue" });
       fetchGifts();

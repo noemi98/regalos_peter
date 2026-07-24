@@ -17,6 +17,7 @@ import {
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
+import { apiUrl } from "@/lib/api";
 
 export interface GiftImage {
   id: number;
@@ -81,7 +82,7 @@ export function GiftCard({ gift, onReserved }: GiftCardProps) {
 
     setReserving(true);
     try {
-      const res = await fetch(`/api/gifts/${gift.id}/reserve`, {
+      const res = await fetch(apiUrl(`/api/gifts/${gift.id}/reserve`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ reserved_by: reservedBy }),
