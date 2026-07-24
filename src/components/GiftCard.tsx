@@ -468,7 +468,7 @@ export function GiftCard({ gift, onReserved }: GiftCardProps) {
             <TextInput
               key={idx}
               label={nameCount > 1 ? `Nombre ${idx + 1}` : "Tu nombre"}
-              placeholder="Ej: Mary Jane, Tía May..."
+              placeholder="Ej: Peter"
               value={val}
               onChange={(e) => updateName(idx, e.currentTarget.value)}
               required
