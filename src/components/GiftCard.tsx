@@ -316,7 +316,7 @@ export function GiftCard({ gift, onReserved }: GiftCardProps) {
         padding={0}
         withCloseButton={false}
         styles={{
-          content: { backgroundColor: "#111120", border: "2px solid rgba(230, 0, 0, 0.25)", overflow: "hidden" },
+          content: { backgroundColor: "#111120", border: "2px solid rgba(230, 0, 0, 0.25)", overflow: "auto", maxHeight: "90vh" },
           body: { padding: 0 },
         }}
       >
