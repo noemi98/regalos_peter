@@ -252,13 +252,30 @@ export function GiftCard({ gift, onReserved }: GiftCardProps) {
           </Group>
 
           {gift.reserved ? (
-            <Tooltip label="Este regalo ya fue apartado" withArrow>
-              <Button variant="light" color="gray" radius="xl" fullWidth disabled
-                style={{ fontFamily: "'Bangers', sans-serif", letterSpacing: "1px" }}
-              >
-                Reservado 🕸️
-              </Button>
-            </Tooltip>
+            <Stack gap="xs">
+              {gift.links.length > 0 && (
+                <Button
+                  component="a"
+                  href={gift.links[0].url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="light"
+                  color="blue"
+                  radius="xl"
+                  fullWidth
+                  style={{ fontFamily: "'Bangers', sans-serif", letterSpacing: "1px" }}
+                >
+                  {gift.links[0].label || "Ver enlace"} 🔗
+                </Button>
+              )}
+              <Tooltip label="Este regalo ya fue apartado" withArrow>
+                <Button variant="light" color="gray" radius="xl" fullWidth disabled
+                  style={{ fontFamily: "'Bangers', sans-serif", letterSpacing: "1px" }}
+                >
+                  Reservado 🕸️
+                </Button>
+              </Tooltip>
+            </Stack>
           ) : (
             <Group gap="xs" grow>
               {gift.links.length > 0 && (
@@ -392,7 +409,7 @@ export function GiftCard({ gift, onReserved }: GiftCardProps) {
             </Text>
 
             {/* Links de compra */}
-            {gift.links.length > 0 && !gift.reserved && (
+            {gift.links.length > 0 && (
               <>
                 <Divider
                   label={<Text size="sm" fw={600} c="dimmed">🔗 Dónde comprar</Text>}
