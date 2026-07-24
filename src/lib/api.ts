@@ -1,5 +1,4 @@
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
-
 export function apiUrl(path: string) {
-  return `${basePath}${path}`;
+  const base = "/regalos_peter";
+  return `${base}${path}`;
 }
