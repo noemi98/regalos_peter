@@ -26,6 +26,7 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { apiUrl } from "@/lib/api";
+import type { SiteTheme } from "@/lib/settings";
 
 interface GiftImage {
   id?: number;
@@ -63,6 +64,7 @@ export default function AdminPage() {
   const [loginLoading, setLoginLoading] = useState(false);
 
   const [gifts, setGifts] = useState<Gift[]>([]);
+  const [activeTheme, setActiveTheme] = useState<SiteTheme>("spiderman");
   const [giftModalOpened, { open: openGiftModal, close: closeGiftModal }] =
     useDisclosure(false);
   const [editingGift, setEditingGift] = useState<Gift | null>(null);
@@ -87,11 +89,27 @@ export default function AdminPage() {
     }
   }, []);
 
+  const fetchSettings = useCallback(async () => {
+    try {
+      const res = await fetch(apiUrl("/api/settings"));
+      const data = await res.json();
+      if (data.activeTheme === "navidad" || data.activeTheme === "spiderman") {
+        setActiveTheme(data.activeTheme);
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
   const fetchGifts = useCallback(async () => {
     try {
       const res = await fetch(apiUrl("/api/gifts"));
       const data = await res.json();
-      setGifts(data);
+      const list = Array.isArray(data) ? data : data.gifts;
+      setGifts(Array.isArray(list) ? list : []);
+      if (!Array.isArray(data) && (data.activeTheme === "navidad" || data.activeTheme === "spiderman")) {
+        setActiveTheme(data.activeTheme);
+      }
     } catch {
       notifications.show({
         title: "Error",
@@ -106,8 +124,40 @@ export default function AdminPage() {
   }, [checkAuth]);
 
   useEffect(() => {
-    if (user) fetchGifts();
-  }, [user, fetchGifts]);
+    if (user) {
+      fetchSettings();
+      fetchGifts();
+    }
+  }, [user, fetchGifts, fetchSettings]);
+
+  const handleToggleTheme = async () => {
+    const next: SiteTheme = activeTheme === "navidad" ? "spiderman" : "navidad";
+    const label = next === "navidad" ? "Navidad" : "Spider-Man";
+    if (!confirm(`¿Cambiar la temática a ${label}? Solo se verán los regalos de esa temática.`)) {
+      return;
+    }
+    try {
+      const res = await fetch(apiUrl("/api/settings"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ activeTheme: next }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        notifications.show({ title: "Error", message: data.error || "No se pudo cambiar", color: "red" });
+        return;
+      }
+      setActiveTheme(data.activeTheme);
+      notifications.show({
+        title: "Temática actualizada",
+        message: next === "navidad" ? "Modo Navidad 🎄" : "Modo Spider-Man 🕷️",
+        color: "green",
+      });
+      fetchGifts();
+    } catch {
+      notifications.show({ title: "Error", message: "Error de conexión", color: "red" });
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -358,6 +408,9 @@ export default function AdminPage() {
             </Title>
           </Group>
           <Group gap="sm">
+            <Button variant="light" color={activeTheme === "navidad" ? "green" : "red"} onClick={handleToggleTheme} size="sm">
+              {activeTheme === "navidad" ? "🕷️ Volver Spider-Man" : "🎄 Activar Navidad"}
+            </Button>
             <Badge color="blue" variant="light" size="lg">{user.username}</Badge>
             <Button variant="subtle" color="gray" onClick={handleLogout} size="sm">Salir</Button>
           </Group>

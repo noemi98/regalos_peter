@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS gifts (
   name VARCHAR(200) NOT NULL,
   description TEXT,
   price DECIMAL(10,2) NOT NULL DEFAULT 0,
+  tematica VARCHAR(20) NOT NULL DEFAULT 'spiderman' COMMENT 'spiderman | navidad',
   reserved TINYINT(1) NOT NULL DEFAULT 0,
   reserved_by VARCHAR(100) DEFAULT NULL,
   reserved_at TIMESTAMP NULL DEFAULT NULL,
@@ -36,6 +37,15 @@ CREATE TABLE IF NOT EXISTS gift_links (
   sort_order INT NOT NULL DEFAULT 0,
   FOREIGN KEY (gift_id) REFERENCES gifts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  `key` VARCHAR(50) PRIMARY KEY,
+  value VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+
+INSERT INTO site_settings (`key`, value) VALUES
+('tematica_activa', 'spiderman')
+ON DUPLICATE KEY UPDATE value = value;
 
 -- Default admin user (password: admin123 - change in production!)
 INSERT INTO users (username, password) VALUES

@@ -1,14 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import pool from "@/lib/db";
 import { getSession } from "@/lib/auth";
+import { getActiveTheme } from "@/lib/settings";
 import { RowDataPacket, ResultSetHeader } from "mysql2";
 
 export async function GET() {
   try {
     const session = await getSession();
+    const activeTheme = await getActiveTheme();
 
     const [gifts] = await pool.execute<RowDataPacket[]>(
-      "SELECT id, name, description, price, reserved, reserved_by, reserved_at FROM gifts ORDER BY created_at DESC"
+      "SELECT id, name, description, price, reserved, reserved_by, reserved_at FROM gifts WHERE tematica = ? ORDER BY created_at DESC",
+      [activeTheme]
     );
     const [images] = await pool.execute<RowDataPacket[]>(
       "SELECT id, gift_id, url, sort_order FROM gift_images ORDER BY sort_order ASC"
@@ -31,7 +34,7 @@ export async function GET() {
         .map((lnk) => ({ id: lnk.id, label: lnk.label, url: lnk.url })),
     }));
 
-    return NextResponse.json(result);
+    return NextResponse.json({ gifts: result, activeTheme });
   } catch (error) {
     console.error("Get gifts error:", error);
     return NextResponse.json(
@@ -57,13 +60,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const activeTheme = await getActiveTheme();
     const conn = await pool.getConnection();
     try {
       await conn.beginTransaction();
 
       const [result] = await conn.execute<ResultSetHeader>(
-        "INSERT INTO gifts (name, description, price) VALUES (?, ?, ?)",
-        [name, description || "", price || 0]
+        "INSERT INTO gifts (name, description, price, tematica) VALUES (?, ?, ?, ?)",
+        [name, description || "", price || 0, activeTheme]
       );
       const giftId = result.insertId;
 

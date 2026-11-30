@@ -18,6 +18,7 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
 import { apiUrl } from "@/lib/api";
+import type { SiteTheme } from "@/lib/settings";
 
 export interface GiftImage {
   id: number;
@@ -44,9 +45,11 @@ export interface Gift {
 interface GiftCardProps {
   gift: Gift;
   onReserved: () => void;
+  theme?: SiteTheme;
 }
 
-export function GiftCard({ gift, onReserved }: GiftCardProps) {
+export function GiftCard({ gift, onReserved, theme = "spiderman" }: GiftCardProps) {
+  const isNavidad = theme === "navidad";
   const [detailOpened, { open: openDetail, close: closeDetail }] =
     useDisclosure(false);
   const [reserveOpened, { open: openReserve, close: closeReserve }] =
@@ -118,8 +121,12 @@ export function GiftCard({ gift, onReserved }: GiftCardProps) {
         radius="md"
         withBorder
         style={{
-          backgroundColor: "rgba(20, 20, 30, 0.85)",
-          borderColor: gift.reserved ? "rgba(100, 100, 100, 0.3)" : "rgba(230, 0, 0, 0.3)",
+          backgroundColor: isNavidad ? "rgba(255, 255, 255, 0.92)" : "rgba(20, 20, 30, 0.85)",
+          borderColor: gift.reserved
+            ? "rgba(120, 120, 120, 0.35)"
+            : isNavidad
+              ? "rgba(26, 127, 75, 0.45)"
+              : "rgba(230, 0, 0, 0.3)",
           backdropFilter: "blur(10px)",
           transition: "all 0.3s ease",
           opacity: gift.reserved ? 0.65 : 1,
@@ -127,13 +134,19 @@ export function GiftCard({ gift, onReserved }: GiftCardProps) {
         onMouseEnter={(e) => {
           if (!gift.reserved) {
             e.currentTarget.style.transform = "translateY(-8px) scale(1.02)";
-            e.currentTarget.style.borderColor = "rgba(230, 0, 0, 0.6)";
+            e.currentTarget.style.borderColor = isNavidad
+              ? "rgba(196, 30, 58, 0.55)"
+              : "rgba(230, 0, 0, 0.6)";
             e.currentTarget.style.boxShadow = "0 20px 60px rgba(230, 0, 0, 0.2), 0 0 30px rgba(0, 61, 165, 0.1)";
           }
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.transform = "translateY(0) scale(1)";
-          e.currentTarget.style.borderColor = gift.reserved ? "rgba(100, 100, 100, 0.3)" : "rgba(230, 0, 0, 0.3)";
+          e.currentTarget.style.borderColor = gift.reserved
+            ? "rgba(120, 120, 120, 0.35)"
+            : isNavidad
+              ? "rgba(26, 127, 75, 0.45)"
+              : "rgba(230, 0, 0, 0.3)";
           e.currentTarget.style.boxShadow = "none";
         }}
       >
