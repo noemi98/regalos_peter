@@ -425,14 +425,24 @@ export default function AdminPage() {
               <Badge size="xl" color="green" variant="light">Disponibles: {gifts.filter((g) => !g.reserved).length}</Badge>
               <Badge size="xl" color="gray" variant="light">Reservados: {gifts.filter((g) => g.reserved).length}</Badge>
             </Group>
-            <Button
-              onClick={openNewGift}
-              variant="gradient"
-              gradient={{ from: "#e60000", to: "#cc0000" }}
-              style={{ fontFamily: "'Bangers', sans-serif", letterSpacing: "1px" }}
-            >
-              + Nuevo Regalo
-            </Button>
+            <Group gap="sm">
+              <Button
+                variant="light"
+                color={activeTheme === "navidad" ? "green" : "teal"}
+                onClick={handleToggleTheme}
+                style={{ fontFamily: "'Bangers', sans-serif", letterSpacing: "1px" }}
+              >
+                {activeTheme === "navidad" ? "🕷️ Spider-Man" : "🎄 Navidad"}
+              </Button>
+              <Button
+                onClick={openNewGift}
+                variant="gradient"
+                gradient={{ from: "#e60000", to: "#cc0000" }}
+                style={{ fontFamily: "'Bangers', sans-serif", letterSpacing: "1px" }}
+              >
+                + Nuevo Regalo
+              </Button>
+            </Group>
           </Group>
 
           <Card
