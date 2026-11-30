@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "/regalos_navidad_peter";
-
 const nextConfig: NextConfig = {
-  basePath,
+  basePath: "/regalos_navidad_peter",
   experimental: {
     optimizePackageImports: ["@mantine/core", "@mantine/hooks"],
   },
